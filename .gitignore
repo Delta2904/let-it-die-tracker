@@ -1,0 +1,41 @@
+# Never publish: the Git history is permanent.
+
+# Saves and their backups
+*.sav
+*.bak
+
+# Game files
+*.upk
+
+# Databases: the game's masters.db and the app's own history
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+
+# Data and page from the earlier artifact, whatever the page is called.
+# The only HTML file the project needs is the frontend entry point.
+datos.json
+*.html
+!/src/frontend/index.html
+
+# Private notes and settings
+CLAUDE.local.md
+.claude/settings.local.json
+.env
+.env.*
+
+# Created by the tools, can always be rebuilt
+target/
+node_modules/
+dist/
+/src/frontend/node/
+*.tsbuildinfo
+*.log
+
+# Editors and operating systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
