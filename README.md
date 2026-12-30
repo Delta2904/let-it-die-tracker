@@ -1,6 +1,6 @@
 # Let It Die Tracker
 
-An app that reads my save from Let It Die (Steam, Offline Edition), keeps a history of what changes and tells me what to do today. It never modifies the save.
+An app that reads your save from Let It Die (Steam, Offline Edition), keeps a history of what changes and tells you what to do today. It never modifies the save.
 
 **Status:** just started. There is nothing to run yet.
 
