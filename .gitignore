@@ -3,6 +3,7 @@
 # Saves and their backups
 *.sav
 *.bak
+local-saves/
 
 # Game files
 *.upk
