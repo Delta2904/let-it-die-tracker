@@ -14,10 +14,10 @@
 *.sqlite3
 
 # Data and page from the earlier artifact, whatever the page is called.
-# The only HTML file the project needs is the frontend entry point.
+# The only HTML file the project needs is the entry point of the app.
 datos.json
 *.html
-!/src/frontend/index.html
+!/index.html
 
 # Private notes and settings
 CLAUDE.local.md
@@ -26,10 +26,8 @@ CLAUDE.local.md
 .env.*
 
 # Created by the tools, can always be rebuilt
-target/
 node_modules/
 dist/
-/src/frontend/node/
 *.tsbuildinfo
 *.log
 
