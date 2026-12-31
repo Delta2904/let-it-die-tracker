@@ -18,6 +18,7 @@ export type SaveProblem =
   | 'unsupported-version'
   | 'incomplete'
   | 'invalid-text'
+  | 'unexpected-content'
 
 /** Says only what kind of problem it was, because a save holds personal data. */
 export class SaveError extends Error {
