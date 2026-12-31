@@ -17,6 +17,8 @@ You need [Node.js](https://nodejs.org) 26 or later. Run `npm install` once after
 ## Where things go
 
 - `src/` holds the code, with each test next to the file it checks.
+- `src/styles.css` holds the colors and fonts.
+- `public/` holds files that are published as they are, such as the fonts and their licenses.
 - `index.html` is the page that loads the code.
 - `package.json` lists the dependencies and the commands, and is the only place where the app version is written. A test checks that the page shows it, so update that test when the version changes.
 

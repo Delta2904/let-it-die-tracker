@@ -19,7 +19,7 @@ Then open http://localhost:5173. To run the tests, use `npm test`. If you want t
 
 ## License
 
-The code is under the [MIT License](LICENSE).
+The code is under the [MIT License](LICENSE). The fonts, Darker Grotesque and Old Standard TT, are under the SIL Open Font License; each license is next to the fonts in `public/fonts/`.
 
 This is an unofficial fan project, not affiliated with the makers of Let It Die.
 
