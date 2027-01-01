@@ -2,7 +2,7 @@
 
 An app that reads your save from Let It Die (Steam, Offline Edition), keeps a history of what changes and tells you what to do today. It never modifies the save.
 
-**Status:** just started. For now the page opens a save and shows a short summary.
+**Status:** just started. For now the page opens a save, shows a short summary and remembers the last save.
 
 It will run entirely in your browser, with nothing to install and no account. Your save will never leave your computer. It is built with React and TypeScript.
 

@@ -1,10 +1,18 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { DropFrame } from './DropFrame'
+import { ForgetSave } from './ForgetSave'
 import { countCleared } from './quests'
 import { readProgress, type Progress } from './readProgress'
 import { SaveError, type SaveProblem } from './readSave'
+import { readRememberedSave, rememberSave } from './rememberedSave'
 
-type Problem = SaveProblem | 'backup' | 'several-files' | 'unreadable'
+type Problem =
+  | SaveProblem
+  | 'backup'
+  | 'several-files'
+  | 'unreadable'
+  | 'not-remembered'
+  | 'remembered-unreadable'
 
 const NEEDS_UPDATE =
   'The game may have changed. This app needs an update to read this save.'
@@ -21,6 +29,10 @@ const NOTICES: Record<Problem, string> = {
   'unexpected-content': NEEDS_UPDATE,
   unreadable: 'The file could not be read. Pick it again.',
   'several-files': 'Drop one file at a time.',
+  'not-remembered':
+    "This browser can't remember your save. You will have to choose it again next time.",
+  'remembered-unreadable':
+    "The save this browser remembered can't be read. Choose your save again.",
 }
 
 const SAVE_PATH = [
@@ -33,8 +45,18 @@ const SAVE_PATH = [
   'brggame.sav',
 ]
 
+/** The save on the page. */
+interface ShownSave {
+  progress: Progress
+  /** It was remembered from an earlier visit, not opened in this one. */
+  fromBefore: boolean
+}
+
 export function OpenSave() {
-  const [progress, setProgress] = useState<Progress | null>(null)
+  const [shown, setShown] = useState<ShownSave | null>(null)
+  const [remembered, setRemembered] = useState(false)
+  // Until the browser answers, neither introduction is right.
+  const [ready, setReady] = useState(false)
   const [problem, setProblem] = useState<Problem | null>(null)
   const [dragging, setDragging] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -43,14 +65,47 @@ export function OpenSave() {
     // Nothing was picked, or something that is not a file was dropped.
     if (files.length === 0) return
 
+    let progress: Progress
     try {
-      setProgress(await readOne(files))
-      setProblem(null)
+      progress = await readOne(files)
     } catch (error) {
-      // The figures already on the page stay.
+      // The figures already on the page stay, and so does the remembered save.
       setProblem(getProblem(error))
+      return
+    }
+    setShown({ progress, fromBefore: false })
+    setProblem(null)
+
+    try {
+      await rememberSave(progress)
+      setRemembered(true)
+    } catch {
+      setProblem('not-remembered')
     }
   }
+
+  function showForgotten() {
+    setShown(null)
+    setRemembered(false)
+    setProblem(null)
+  }
+
+  useEffect(() => {
+    async function recall() {
+      try {
+        const progress = await readRememberedSave()
+        if (progress) {
+          setRemembered(true)
+          // A save opened in the meantime is newer.
+          setShown((current) => current ?? { progress, fromBefore: true })
+        }
+      } catch {
+        setProblem('remembered-unreadable')
+      }
+      setReady(true)
+    }
+    void recall()
+  }, [])
 
   // The whole window takes the file. Without this, the browser would open it.
   useEffect(() => {
@@ -93,14 +148,7 @@ export function OpenSave() {
   return (
     <main>
       <h1>Open your save</h1>
-      <ol>
-        <li>
-          In Steam, right-click LET IT DIE, choose Manage, then Browse local
-          files.
-        </li>
-        <li>Open Savedata, then the folder named with your 17-digit Steam ID.</li>
-        <li>Drag brggame.sav onto this page, or choose it with the button.</li>
-      </ol>
+      {ready && (shown?.fromBefore ? <Welcome {...shown} /> : <Steps />)}
 
       <section className="file">
         <div>
@@ -123,7 +171,7 @@ export function OpenSave() {
               {NOTICES[problem]}
             </p>
           )}
-          {progress && <Summary progress={progress} />}
+          {shown && <Summary {...shown} />}
         </div>
         <button type="button" onClick={() => fileInput.current?.click()}>
           Choose your save
@@ -136,29 +184,55 @@ export function OpenSave() {
         />
       </section>
 
-      <p className="privacy">
-        Your save stays on your computer. This page can't change it.
-      </p>
+      <div className="privacy">
+        <p>Your save stays on your computer. This page can't change it.</p>
+        {remembered && <ForgetSave onForgotten={showForgotten} />}
+      </div>
 
       {dragging && <DropFrame />}
     </main>
   )
 }
 
+/** The introduction until the player comes back with a save remembered. */
+function Steps() {
+  return (
+    <ol>
+      <li>
+        In Steam, right-click LET IT DIE, choose Manage, then Browse local
+        files.
+      </li>
+      <li>Open Savedata, then the folder named with your 17-digit Steam ID.</li>
+      <li>Drag brggame.sav onto this page, or choose it with the button.</li>
+    </ol>
+  )
+}
+
+function Welcome({ progress }: ShownSave) {
+  return (
+    <p className="welcome">
+      Your last save, from {formatTime(progress.savedAt)}, is still here.
+    </p>
+  )
+}
+
 /** Provisional: the Quests and Stamps pages will take its place. */
-function Summary({ progress }: { progress: Progress }) {
-  const savedAt = new Date(progress.savedAt).toLocaleString('en-US', {
+function Summary({ progress, fromBefore }: ShownSave) {
+  return (
+    <p className="summary" role="status">
+      {countCleared(progress.unlockedQuests)} quests cleared,{' '}
+      {progress.activeQuests.length} active, {progress.stamps.length} stamps.
+      {/* On a later visit, the introduction already says when it was saved. */}
+      {!fromBefore && <> Save from {formatTime(progress.savedAt)}.</>}
+    </p>
+  )
+}
+
+function formatTime(time: number): string {
+  return new Date(time).toLocaleString('en-US', {
     dateStyle: 'long',
     timeStyle: 'short',
   })
-
-  return (
-    <p className="summary" role="status">
-      {countCleared(progress.unlockedQuests)} cleared,{' '}
-      {progress.activeQuests.length} active, {progress.stamps.length} stamps.
-      Save from {savedAt}.
-    </p>
-  )
 }
 
 class PickError extends Error {

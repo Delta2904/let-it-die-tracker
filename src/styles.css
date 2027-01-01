@@ -114,6 +114,12 @@ button {
   cursor: pointer;
 }
 
+button.secondary {
+  background: var(--background);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
 button:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -128,6 +134,11 @@ ol {
 
 li {
   padding: 0 0 6px 6px;
+}
+
+.welcome {
+  max-width: 34em;
+  margin: 32px 0 40px;
 }
 
 .file {
@@ -166,8 +177,36 @@ li {
 
 .privacy {
   border-top: 1.5px solid var(--line);
-  padding-top: 18px;
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 40px;
+}
+
+.privacy > p {
   font: 700 20px/1.1 var(--font-interface);
+}
+
+/* The warning takes a whole row, below the sentence. */
+.forget {
+  flex: 0 0 100%;
+}
+
+.forget p {
+  margin-bottom: 16px;
+  font: 700 24px/1.15 var(--font-interface);
+}
+
+.forget .notice {
+  margin: 16px 0 0;
+}
+
+.forget div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
 }
 
 /* The pencil frame. It stays on the window and lets the mouse through. */
@@ -230,7 +269,8 @@ li {
   animation: appear 0.16s 0.3s backwards;
 }
 
-/* In half a screen the note would cover the title, so it goes just above it. */
+/* In half a screen the note would cover the title, so it goes
+   between the app name and the title. */
 @media (max-width: 1040px) {
   .drop-frame p {
     top: 90px;

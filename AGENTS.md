@@ -2,7 +2,7 @@
 
 Let It Die Tracker reads a save from Let It Die (Steam, Offline Edition), keeps a history of what changes and tells the player what to do today. It runs entirely in the player's browser, without a server or accounts. The history is stored in that browser.
 
-The project is just starting: for now the page opens a save and shows a short summary.
+The project is just starting: for now the page opens a save, shows a short summary and remembers the last save.
 
 ## Commands
 
