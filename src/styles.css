@@ -19,12 +19,24 @@
   src: url('/fonts/OldStandardTT-Regular.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Old Standard TT';
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  src: url('/fonts/OldStandardTT-Italic.woff2') format('woff2');
+}
+
 /* Night is the only theme. Use these names instead of writing colors. */
 :root {
   color-scheme: dark;
   --background: #000000;
   --ink: #ffffff;
   --line: #ffffff;
+  --error: #cc4e42;
+  --note: #c99bea;
+
+  --margin: clamp(20px, 4.4vw, 56px);
 
   --font-reading: 'Old Standard TT', Georgia, serif;
   --font-interface: 'Darker Grotesque', 'Arial Narrow', sans-serif;
@@ -34,42 +46,254 @@ body {
   margin: 0;
   background: var(--background);
   color: var(--ink);
-  font: 400 20px/1.45 var(--font-reading);
+  font: 700 24px/1.1 var(--font-interface);
 }
 
 /* As tall as the screen, so the footer stays at the bottom. */
 #root {
-  box-sizing: border-box;
   min-height: 100dvh;
-  padding: 56px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 72px;
 }
 
-h1 {
-  margin: 0 0 24px;
-  font: 900 96px/0.8 var(--font-interface);
-  letter-spacing: -0.03em;
-}
-
+h1,
+h2,
 p {
   margin: 0;
 }
 
-footer {
-  border-top: 1.5px solid var(--line);
-  padding-top: 14px;
-  font: 700 20px/1 var(--font-interface);
+h1 {
+  font: 900 96px/0.82 var(--font-interface);
+  letter-spacing: -0.03em;
 }
 
-@media (max-width: 640px) {
-  #root {
-    padding: 24px;
-  }
+h2 {
+  font: 400 34px/1.1 var(--font-reading);
+}
 
-  h1 {
-    font-size: 64px;
+p {
+  font: 400 20px/1.45 var(--font-reading);
+}
+
+header {
+  padding: 26px var(--margin) 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 34px/1 var(--font-reading);
+}
+
+header img {
+  width: 60px;
+  height: 60px;
+}
+
+main {
+  flex-grow: 1;
+  padding: 30px var(--margin) 72px;
+}
+
+footer {
+  margin: 0 var(--margin);
+  border-top: 1.5px solid var(--line);
+  padding: 16px 0 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  font-size: 20px;
+}
+
+/* Darker Grotesque sits high in its line, so buttons have more space below. */
+button {
+  min-height: 48px;
+  padding: 8px 22px 13px;
+  border: 0;
+  background: var(--ink);
+  color: var(--background);
+  font: 900 24px/1 var(--font-interface);
+  cursor: pointer;
+}
+
+button.secondary {
+  background: var(--background);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+ol {
+  max-width: 40em;
+  margin: 32px 0 40px;
+  padding-left: 1.4em;
+  font: 400 20px/1.45 var(--font-reading);
+}
+
+li {
+  padding: 0 0 6px 6px;
+}
+
+.welcome {
+  max-width: 34em;
+  margin: 32px 0 40px;
+}
+
+.file {
+  border-top: 1.5px solid var(--line);
+  padding: 22px 0 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 40px;
+}
+
+.file > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.file h2 + p {
+  margin-top: 8px;
+}
+
+.path {
+  margin-top: 4px;
+  font: 700 20px/1.1 var(--font-interface);
+  overflow-wrap: anywhere;
+}
+
+.notice,
+.summary {
+  margin-top: 14px;
+  font: 700 24px/1.15 var(--font-interface);
+}
+
+.notice {
+  color: var(--error);
+}
+
+.privacy {
+  border-top: 1.5px solid var(--line);
+  padding-top: 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px 40px;
+}
+
+.privacy > p {
+  font: 700 20px/1.1 var(--font-interface);
+}
+
+/* The warning takes a whole row, below the sentence. */
+.forget {
+  flex: 0 0 100%;
+}
+
+.forget p {
+  margin-bottom: 16px;
+  font: 700 24px/1.15 var(--font-interface);
+}
+
+.forget .notice {
+  margin: 16px 0 0;
+}
+
+.forget div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* The pencil frame. It stays on the window and lets the mouse through. */
+.drop-frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.drop-frame svg {
+  position: absolute;
+  fill: var(--note);
+  /* The sides are drawn one after another, clockwise. */
+  animation: draw 0.14s linear backwards;
+}
+
+.drop-frame .top {
+  top: 12px;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  --undrawn: inset(0 100% 0 0);
+}
+
+.drop-frame .right {
+  top: 0;
+  right: 14px;
+  width: 14px;
+  height: 100%;
+  --undrawn: inset(0 0 100% 0);
+  animation-delay: 0.14s;
+}
+
+.drop-frame .bottom {
+  bottom: 11px;
+  left: 0;
+  width: 100%;
+  height: 14px;
+  --undrawn: inset(0 0 0 100%);
+  animation-delay: 0.28s;
+}
+
+.drop-frame .left {
+  top: 0;
+  left: 12px;
+  width: 16px;
+  height: 100%;
+  --undrawn: inset(100% 0 0 0);
+  animation-delay: 0.42s;
+}
+
+.drop-frame p {
+  position: absolute;
+  top: 146px;
+  right: var(--margin);
+  padding: 4px 0 4px 20px;
+  background: var(--background);
+  color: var(--note);
+  font: italic 400 26px/1.18 var(--font-reading);
+  animation: appear 0.16s 0.3s backwards;
+}
+
+/* In half a screen the note would cover the title, so it goes
+   between the app name and the title. */
+@media (max-width: 1040px) {
+  .drop-frame p {
+    top: 90px;
+  }
+}
+
+@keyframes draw {
+  from {
+    clip-path: var(--undrawn);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drop-frame * {
+    animation: none;
   }
 }

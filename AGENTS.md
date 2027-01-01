@@ -2,7 +2,7 @@
 
 Let It Die Tracker reads a save from Let It Die (Steam, Offline Edition), keeps a history of what changes and tells the player what to do today. It runs entirely in the player's browser, without a server or accounts. The history is stored in that browser.
 
-The project is just starting: for now the page only shows the app name and version.
+The project is just starting: for now the page opens a save, shows a short summary and remembers the last save.
 
 ## Commands
 
@@ -16,7 +16,7 @@ You need [Node.js](https://nodejs.org) 26 or later. Run `npm install` once after
 
 ## Where things go
 
-- `src/` holds the code, with each test next to the file it checks.
+- `src/` holds the code, with each test next to the file it checks. Files ending in `.test` are tests; files ending in `.testHelper` hold code that only the tests use.
 - `src/styles.css` holds the colors and fonts.
 - `public/` holds files that are published as they are, such as the fonts and their licenses.
 - `index.html` is the page that loads the code.

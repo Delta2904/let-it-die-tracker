@@ -1,13 +1,19 @@
 import { version } from '../package.json'
+import { OpenSave } from './OpenSave'
 
 export function App() {
   return (
     <>
-      <main>
-        <h1>Let It Die Tracker</h1>
-        <p>Version {version}</p>
-      </main>
-      <footer>by MangoFI</footer>
+      <header>
+        {/* Dragging a picture would look like dragging a file. */}
+        <img src="/logo.svg" alt="" draggable={false} />
+        <span>Let It Die Tracker</span>
+      </header>
+      <OpenSave />
+      <footer>
+        <span>Unofficial fan project by MangoFI</span>
+        <span>Version {version}</span>
+      </footer>
     </>
   )
 }
