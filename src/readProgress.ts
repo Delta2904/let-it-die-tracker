@@ -5,7 +5,7 @@ import { readSave, SaveError } from './readSave'
 
 /** The only data from a save that the rest of the app can see. */
 export interface Progress {
-  /** When the game wrote the file, in milliseconds since 1970. */
+  /** When the game saved, in milliseconds since 1970. */
   savedAt: number
   unlockedQuests: UnlockedQuest[]
   activeQuests: ActiveQuest[]
@@ -39,7 +39,8 @@ export async function readProgress(file: File): Promise<Progress> {
 
   // Each field is copied by name, so a new field in the save never gets in.
   return {
-    savedAt: file.lastModified,
+    // The save's own time. The file's date changes if it is downloaded.
+    savedAt: getNumber(getField(save, 'user'), 'modified') * 1000,
     unlockedQuests: getList(quests, 'user').map((quest) => ({
       id: getQuestId(quest),
       timesCleared: getNumber(quest, 'clrcnt'),

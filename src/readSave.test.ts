@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
-import { buildSave, encode } from './buildSave'
+import { buildSave, encode } from './buildSave.testHelper'
 import { readSave, SaveError } from './readSave'
 
 // Every save in this file is invented.
